@@ -5,8 +5,9 @@ import CreatePost from "./components/Post/CreatePost.jsx";
 import { sortNewestFirst, searchPosts } from "./utils/posts.js";
 
 const initialPosts = [
-  { id: 1, title: "Getting Started with React", excerpt: "Learn the basics of React...", author: "Amina Otieno", date: "2026-01-15", likes: 0 },
-  { id: 2, title: "JavaScript Best Practices", excerpt: "Write cleaner code...", author: "Brian Kamau", date: "2026-01-10", likes: 0 },
+  { id: 1, title: "Getting Started with React", excerpt: "Learn the basics of React...", author: "Precious Ndegwa", date: "2026-01-15", likes: 0 },
+  { id: 2, title: "JavaScript Best Practices", excerpt: "Write cleaner code...", author: "Purity Wanjiku", date: "2026-01-10", likes: 0 },
+  { id: 3, title: "How we built CommunityHub", excerpt: "Build something real together...", author: "Clement Wahome", date: "2026-01-12", likes: 0},
 ];
 
 function App() {
