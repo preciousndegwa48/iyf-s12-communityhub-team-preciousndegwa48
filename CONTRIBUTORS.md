@@ -6,7 +6,7 @@
 - Issues closed: Helped organize components into src/components/
 ### Week 9 - Purity Wanjuku (puritywanjiku89)
 - Branch: purity-posts
-- Pages: Home, Posts, PostDetail, CreatePost, About with React Router
-- Hooks: useFetch, useLocalStorage in src/hooks/
-- Features: Fetch from JSONPlaceholder with loading/error, useParams, create post
-- PR: #20
+- Pages: Home, Posts, PostDetail
+- Hooks: useFetch
+- Components:Time, Tabs, ApiSearch
+- - PR: #20
