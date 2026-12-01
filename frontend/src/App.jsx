@@ -1,34 +1,38 @@
-import { useState } from "react";
-import Layout from "./components/Layout/Layout.jsx";
-import PostList from "./components/Post/PostList.jsx";
-import CreatePost from "./components/Post/CreatePost.jsx";
-import { sortNewestFirst, searchPosts } from "./utils/posts.js";
-
-const initialPosts = [
-  { id: 1, title: "Getting Started with React", excerpt: "Learn the basics of React...", author: "Precious Ndegwa", date: "2026-01-15", likes: 0 },
-  { id: 2, title: "JavaScript Best Practices", excerpt: "Write cleaner code...", author: "Purity Wanjiku", date: "2026-01-10", likes: 0 },
-  { id: 3, title: "How we built CommunityHub", excerpt: "Build something real together...", author: "Clement Wahome", date: "2026-01-12", likes: 0},
-];
-
-function App() {
-  const [posts, setPosts] = useState(initialPosts);
-  const [search, setSearch] = useState("");
-
-  const handleLike = (id) => setPosts(posts.map((p) => (p.id === id ? { ...p, likes: p.likes + 1 } : p)));
-  const handleDelete = (id) => setPosts(posts.filter((p) => p.id !== id));
-  const handleAddPost = (newPost) => setPosts([newPost, ...posts]);
-
-  const visiblePosts = sortNewestFirst(searchPosts(posts, search));
-  const totalLikes = posts.reduce((sum, p) => sum + p.likes, 0);
-
+import { Routes, Routes, NavLink, Link, useNavigate } from "react-router-dom';
+import Layout from './components/Layout/Layout.jsx';
+import ProtectedRoute from './components/ProtectedRoute.jsx';
+import {useAuth } from './context/AuthContext.jsx';
+import Home from './pages/Home.jsx';
+import Posts from './pages/Posts.jsx';
+import PostDetail from './pages/PostDetail.jsx';
+import CreatePost from './pages/CreatePost.jsx';
+import About from './pages/About.jsx';
+import UserProfile from './pages/UserProfile.jsx';
+import Login from './pages/Login.jsx';
+import NotFound from './pages/NotFound.jsx';
+export default function App() {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
   return (
     <Layout>
-      <h2>Welcome to CommunityHub</h2>
-      <p>{posts.length} posts | {totalLikes} total likes</p>
-      <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search posts..." />
-      <CreatePost onAddPost={handleAddPost} />
-      <PostList posts={visiblePosts} onLike={handleLike} onDelete={handleDelete} />
-    </Layout>
+      <nav style={{ display: 'flex', gap: '15px', flexWrap: 'wrap', marginBottom: '15px' }}>
+        <NavLink to="/" style= {({ isActive }) => ({ fontWeight: isActive ? 'bold' : 'normal' })}>Home</NavLink>
+        <NavLink to="/posts">Bursaries</NavLink>
+        <NavLink to="/create">Post Bursary</NavLink>
+        <NavLink to="/about">About</NavLink>
+        <NavLink to="/profile">Profile</NavLink>
+        {user ? <>span>Hi, {user.name}!</span><button onClick={() => { logout(); navigate('/'); }}>Logout</button></> : <Link to="/login">Login /Register</Link>}
+    </nav>
+    <Routes>
+  <Route path="/" element={<Home />} />
+  <Route path="/posts" element={<Posts />} />
+  <Route path="/post/:postId" element={<PostDetail />} />
+  <Route path="/create" element={<ProtectedRoute><CreatePost /></ProtectedRoute>} />
+  <Route path="/about" element={<About />} />
+  <Route path="/profile" element={<ProtectedRoute><UserProfile /></ProtectedRoute>} />
+  <Route path="/login" element={<Login />} />
+  <Route path="*" element={<NotFound />} />
+  </Routes>
+  </Layout>
   );
 }
-export default App;
