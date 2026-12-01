@@ -5,12 +5,14 @@ const connectDB = require('./src/config/database');
 const healthRoutes = require('./src/routes/health');
 const authRoutes = require('./src/routes/auth');
 const userRoutes = require('./src/routes/users');
+const { apiLimiter } = require('./src/middleware/rateLimiter');
 
 dotenv.config();
 
 const app = express();
 
 app.use(cors());
+app.use('/api', apiLimiter);
 app.use(express.json());
 
 connectDB();
