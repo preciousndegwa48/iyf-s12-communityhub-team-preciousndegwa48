@@ -1,12 +1,8 @@
-# Contributors
-
-## puritywanjiku89 - Purity Wanjiku
-- PRs opened: #9 (Slice 2: Button, Card, Input), #13 (moved PostCard to src/components), #14 (moved UserCard to src/components), #16 (CONTRIBUTORS.md), #17 (Add my 10 React exercises)
-- PRs reviewed: #15 (Reviewed Precious's Exercises 16), #10 (Reviewed Precious's layout header footer sidebar)
-- Issues closed: Helped organize components into src/components/
-### Week 9 - Purity Wanjuku (puritywanjiku89)
-- Branch: purity-posts
-- Pages: Home, Posts, PostDetail, CreatePost, About with React Router
-- Hooks: useFetch, useLocalStorage in src/hooks/
-- Features: Fetch from JSONPlaceholder with loading/error, useParams, create post
-- PR: #20
+# Contributors - EMINENCE LEAGUE - IYF Season 12
+- Precious Ndegwa (Lead, preciousndegwa48) - Slices 1 & 11: Layout, Navigation, Env, Deployment, Project Setup
+- Purity Wanjiku (Assistant Lead, puritywanjiku89) - Slice 2: Shared UI, Responsive, Lighthouse
+- Clement Wahome (cwahome859-sketch) - Slices 3 & 10: Login UI, Protected Routes, Comments API
+- Milkias Zeresenay (milkiaszeresenayant-ux) - Slices 4 & 5: Auth API (bcrypt/JWT), Profile UI
+- Kelvin Kiarie (KiaNova52) - Slices 6 & 9: Profile API, User Model, PostDetail UI
+- Victor Moses (victormose2005_alt) - Slices 7 & 8: Posts UI, Posts API, Post Model
+- Atem Kuir (unityatem-lgtm) - Slice 12: Tests, API Docs, README, CONTRIBUTORS
