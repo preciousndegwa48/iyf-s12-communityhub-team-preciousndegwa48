@@ -1,6 +1,4 @@
 import { BrowserRouter, Routes, Route, Link, Navigate } from 'react-router-dom';
-import { AuthProvider } from './context/AuthContext';
-import ProtectedRoute from './components/ProtectedRoute';
 
 const BURSARIES = [
   { id: 1, title: 'HELB Bursary', org: 'HELB', amount: 'KES 30,000', deadline: 'Jan 30, 2027', type: 'Bursary' },
@@ -33,20 +31,19 @@ function Home() {
 function Login() { return <div style={{padding:'2rem'}}><h1>Login</h1><p>Login to save bursaries and apply.</p><Link to="/">Back Home</Link></div>; }
 function Register() { return <div style={{padding:'2rem'}}><h1>Register</h1><p>Create an account as Student or Provider.</p><Link to="/">Back Home</Link></div>; }
 function BursaryDetail() { return <div style={{padding:'2rem'}}><h1>Bursary Details</h1><p>Eligibility, requirements and how to apply will show here.</p><Link to="/">Back to all bursaries</Link></div>; }
-
+function Create() { return <div style={{padding:'2rem'}}><h1>Post a Bursary</h1><p>Only logged-in users can post.</p><Link to="/"Back Home</Link></div>; }
+                   
 export default function App() {
   return (
-    <AuthProvider>
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="/bursary/:id" element={<BursaryDetail />} />
-          <Route path="/create" element={<ProtectedRoute><div style={{padding:'2rem'}}><h1>Post a Bursary</h1><p>Only logged-in users can post. Form coming from backend.</p></div></ProtectedRoute>} />
+          <Route path="/create" element={<Create />} />
           <Route path="*" element={<Navigate to="/" />} />
         </Routes>
       </BrowserRouter>
-    </AuthProvider>
   );
 }
