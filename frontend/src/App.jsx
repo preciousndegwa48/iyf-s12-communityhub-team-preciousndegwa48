@@ -24,8 +24,9 @@ export default function App() {
         {user ? (
       <span>
         <span>Hi, {user.name}!</span>
-        <button onClick={() => { logout(); navigate('/'); }}>Logout</button></> 
+        <button onClick={() => { logout(); navigate('/'); }}>Logout</button>
       </span>
+      
         ) : ( 
       <Link to="/login">Login /Register</Link>
       )}
