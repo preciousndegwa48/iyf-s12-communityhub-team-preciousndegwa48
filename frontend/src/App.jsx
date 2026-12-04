@@ -1,46 +1,52 @@
-import { Routes, Route, NavLink, Link, useNavigate } from "react-router-dom";
-import Layout from './components/Layout/Layout.jsx';
-import ProtectedRoute from './components/ProtectedRoute.jsx';
-import {useAuth } from './context/AuthContext.jsx';
-import Home from './pages/Home.jsx';
-import Posts from './pages/Posts.jsx';
-import PostDetail from './pages/PostDetail.jsx';
-import CreatePost from './pages/CreatePost.jsx';
-import About from './pages/About.jsx';
-import UserProfile from './pages/UserProfile.jsx';
-import Login from './pages/Login.jsx';
-import NotFound from './pages/NotFound.jsx';
-export default function App() {
-  const { user, logout } = useAuth();
-  const navigate = useNavigate();
+import { BrowserRouter, Routes, Route, Link, Navigate } from 'react-router-dom';
+import { AuthProvider } from './context/AuthContext';
+import ProtectedRoute from './components/ProtectedRoute';
+
+const BURSARIES = [
+  { id: 1, title: 'HELB Bursary', org: 'HELB', amount: 'KES 30,000', deadline: 'Jan 30, 2027', type: 'Bursary' },
+  { id: 2, title: 'Equity Wings to Fly', org: 'Equity Foundation', amount: 'Full Scholarship', deadline: 'Feb 15, 2027', type: 'Scholarship' },
+  { id: 3, title: 'County Bursary - Nairobi', org: 'Nairobi County', amount: 'KES 15,000', deadline: 'Mar 01, 2027', type: 'Bursary' },
+];
+
+function Home() {
   return (
-    <Layout>
-      <nav style={{ display: 'flex', gap: '15px', flexWrap: 'wrap', marginBottom: '15px' }}>
-        <NavLink to="/" style= {({ isActive }) => ({ fontWeight: isActive ? 'bold' : 'normal' })}>Home</NavLink>
-        <NavLink to="/posts">Bursaries</NavLink>
-        <NavLink to="/create">Post Bursary</NavLink>
-        <NavLink to="/about">About</NavLink>
-        <NavLink to="/profile">Profile</NavLink>
-        {user ? (
-      <span>
-        <span>Hi, {user.name}!</span>
-        <button onClick={() => { logout(); navigate('/'); }}>Logout</button>
-      </span>
-      
-        ) : ( 
-      <Link to="/login">Login /Register</Link>
-      )}
-    </nav>
-    <Routes>
-  <Route path="/" element={<Home />} />
-  <Route path="/posts" element={<Posts />} />
-  <Route path="/post/:postId" element={<PostDetail />} />
-  <Route path="/create" element={<ProtectedRoute><CreatePost /></ProtectedRoute>} />
-  <Route path="/about" element={<About />} />
-  <Route path="/profile" element={<ProtectedRoute><UserProfile /></ProtectedRoute>} />
-  <Route path="/login" element={<Login />} />
-  <Route path="*" element={<NotFound />} />
-  </Routes>
-  </Layout>
+    <div style={{ padding: '2rem', fontFamily: 'sans-serif', maxWidth: '800px', margin: '0 auto' }}>
+      <h1>🎓 Bursary & Scholarship Hub</h1>
+      <p>Find bursaries and scholarships for Kenyan students. No more missing deadlines.</p>
+      <div style={{ display: 'flex', gap: '1rem', margin: '1rem 0' }}>
+        <Link to="/login">Login</Link>
+        <Link to="/register">Register</Link>
+        <Link to="/create">Post a Bursary</Link>
+      </div>
+      {BURSARIES.map(b => (
+        <div key={b.id} style={{ border: '1px solid #ddd', padding: '1rem', borderRadius: '8px', marginBottom: '1rem' }}>
+          <span>{b.type}</span>
+          <h3>{b.title}</h3>
+          <p>{b.org} • {b.amount} • Deadline: {b.deadline}</p>
+          <Link to={`/bursary/${b.id}`}>View Details →</Link>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function Login() { return <div style={{padding:'2rem'}}><h1>Login</h1><p>Login to save bursaries and apply.</p><Link to="/">Back Home</Link></div>; }
+function Register() { return <div style={{padding:'2rem'}}><h1>Register</h1><p>Create an account as Student or Provider.</p><Link to="/">Back Home</Link></div>; }
+function BursaryDetail() { return <div style={{padding:'2rem'}}><h1>Bursary Details</h1><p>Eligibility, requirements and how to apply will show here.</p><Link to="/">Back to all bursaries</Link></div>; }
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+          <Route path="/bursary/:id" element={<BursaryDetail />} />
+          <Route path="/create" element={<ProtectedRoute><div style={{padding:'2rem'}}><h1>Post a Bursary</h1><p>Only logged-in users can post. Form coming from backend.</p></div></ProtectedRoute>} />
+          <Route path="*" element={<Navigate to="/" />} />
+        </Routes>
+      </BrowserRouter>
+    </AuthProvider>
   );
 }
