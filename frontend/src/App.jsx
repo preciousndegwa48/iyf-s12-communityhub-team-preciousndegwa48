@@ -21,7 +21,14 @@ export default function App() {
         <NavLink to="/create">Post Bursary</NavLink>
         <NavLink to="/about">About</NavLink>
         <NavLink to="/profile">Profile</NavLink>
-        {user ? <>span>Hi, {user.name}!</span><button onClick={() => { logout(); navigate('/'); }}>Logout</button></> : <Link to="/login">Login /Register</Link>}
+        {user ? (
+      <span>
+        <span>Hi, {user.name}!</span>
+        <button onClick={() => { logout(); navigate('/'); }}>Logout</button></> 
+      </span>
+        ) : ( 
+      <Link to="/login">Login /Register</Link>
+      )}
     </nav>
     <Routes>
   <Route path="/" element={<Home />} />
