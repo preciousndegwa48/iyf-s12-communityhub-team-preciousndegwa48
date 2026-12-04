@@ -1,4 +1,4 @@
-import { Routes, Routes, NavLink, Link, useNavigate } from "react-router-dom';
+import { Routes, Route, NavLink, Link, useNavigate } from "react-router-dom";
 import Layout from './components/Layout/Layout.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
 import {useAuth } from './context/AuthContext.jsx';
