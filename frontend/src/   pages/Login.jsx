@@ -1,38 +1,29 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext.jsx';
-export default function Login() {
-  const [isRegister, setIsRegister] = useState(false);
-  const [form, setForm] = useState({ name: '', email: '', password: '', school: '', level: '', county: '', lookingFor: '' });
-  const [error, setError] = useState('');
-  const { login, register } = useAuth();
+import { Link, useNavigate } from 'react-router-dom';
+import { btnStyle, inputStyle } from '../styles/styles';
+import { API_URL } from '../data/bursaries';
+
+export default function Login({ onLogin }) {
+  const [email, setEmail] = useState(''); const [password, setPassword] = useState(''); const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
-  const change = (e) => setForm({ ...form, [e.target.name]: e.target.value });
-  const submit = async (e) => {
-    e.preventDefault(); setError('');
+  async function handleSubmit(e) {
+    e.preventDefault(); setLoading(true);
     try {
-      if (isRegister) await register(form);
-      else await login({ email: form.email, password: form.password });
-      navigate('/');
-    } catch (err) { setError(err.message); }
-  };
-  const input = (name, label, type = 'text') => (
-    <>
-      <label htmlFor={name}>{label}</label>
-      <input id={name} name={name} type={type} value={form[name]} onChange={change} required={['name', 'email', 'password'].includes(name) && isRegister ? true : ['email', 'password'].includes(name)} style={{ display: 'block', padding: '8px', margin: '8px 0', width: '100%' }} />
-    </>
-  );
+      const res = await fetch(`${API_URL}/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password }) });
+      const data = await res.json();
+      if (!res.ok) { alert(data.message || 'Login failed'); setLoading(false); return; }
+      localStorage.setItem('token', data.token); onLogin(data.user); alert(`Welcome back, ${data.user.name}!`); navigate('/');
+    } catch (err) { alert('Could not reach server. Try again in 30 seconds.'); setLoading(false); }
+  }
   return (
-    <div>
-      <h2>{isRegister ? 'Register' : 'Login'} - Bursary Hub</h2>
-      {error && <p style={{ color: 'red' }}>{error}</p>}
-      <form onSubmit={submit}>
-        {isRegister && <>{input('name', 'Full Name')}{input('school', 'School / Institution')}{input('level', 'Level (Form 1-4 / College / University)')}{input('county', 'County')}{input('lookingFor', 'What support are you looking for?')}</>}
-        {input('email', 'Email', 'email')}
-        {input('password', 'Password', 'password')}
-        <button type="submit">{isRegister ? 'Register' : 'Login'}</button>
+    <div style={{ padding: '2rem', maxWidth: '400px', margin: '0 auto', fontFamily: 'sans-serif' }}>
+      <h1>Login</h1>
+      <form onSubmit={handleSubmit}>
+        <label>Email</label><input style={inputStyle} type="email" value={email} onChange={e => setEmail(e.target.value)} required />
+        <label>Password</label><input style={inputStyle} type="password" value={password} onChange={e => setPassword(e.target.value)} required />
+        <button style={btnStyle} type="submit" disabled={loading}>{loading ? 'Logging you in...' : 'Login'}</button>
       </form>
-      <button onClick={() => setIsRegister(!isRegister)} style={{ marginTop: '10px' }}>{isRegister ? 'Already have account? Login' : 'No account? Register'}</button>
+      <p>No account? <Link to="/register">Create one</Link></p>
     </div>
   );
 }
