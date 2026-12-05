@@ -8,6 +8,7 @@ const { apiLimiter } = require('./src/middleware/rateLimiter');
 
 
 const app = express();
+app.set("trust proxy", 1);
 const PORT = process.env.PORT || 3000;
 
 app.use(cors());
