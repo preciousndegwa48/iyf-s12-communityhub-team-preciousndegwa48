@@ -6,8 +6,8 @@ A full-stack community platform built with React, Express, and MongoDB.
 Precious Ndegwa (Lead), Purity Wanjiku, Clement Wahome, Milkias Zeresenay, Kelvin Kiarie, Victor Moses, Atem Kuir
 
 ## Live Demo
-- Frontend: [PUT YOUR VERCEL LINK]
-- API: [PUT YOUR RENDER LINK]
+- Frontend:https://iyf-s12-communityhub-team-preciousn.vercel.app
+- API: https://iyf-s12-communityhub-team.onrender.com
 
 ## Idea
 One website where Kenyan students find all bursaries & scholarships — deadline, eligibility, how to apply.
