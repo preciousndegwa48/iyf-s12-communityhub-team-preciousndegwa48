@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Routes, Route, Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 
+const API_URL = 'https://iyf-s12-communityhub-team.onrender.com/api';
+
 const BURSARIES = [
   { id: 1, title: 'HELB Bursary', org: 'HELB', amount: 'KES 30,000', deadline: 'Jan 30, 2027', type: 'Bursary',
     about: 'Financial support for disadvantaged Kenyan students pursuing higher education. Covers part of tuition fees for undergraduate students in public universities and accredited tertiary institutions.',
@@ -46,7 +48,26 @@ function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [msg, setMsg] = useState('');
-  function handleLogin(e) { e.preventDefault(); if (!email || !password) { setMsg('Please fill in email and password'); return; } setMsg('Welcome back! Logging you in...'); setTimeout(() => navigate('/'), 800); }
+  async function handleLogin(e) {
+    e.preventDefault();
+    if (!email || !password) { setMsg('Please fill in email and password'); return; }
+    setMsg('Logging you in... please wait, Render is waking up...');
+    try {
+      const res = await fetch(`${API_URL}/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
+      });
+      const data = await res.json();
+      if (!res.ok) { setMsg(data.message || 'Login failed - check email/password'); return; }
+      if (data.token) localStorage.setItem('token', data.token);
+      if (data.user) localStorage.setItem('user', JSON.stringify(data.user));
+      setMsg('Welcome back! Taking you home...');
+      setTimeout(() => navigate('/'), 800);
+    } catch (err) {
+      setMsg('Cannot reach backend. Try again in 30 seconds - Render may be sleeping.');
+    }
+  }
   return (
     <div style={{ padding: '2rem', maxWidth: '450px', margin: '0 auto', fontFamily: 'sans-serif' }}>
       <h1>Login</h1><p>Login to save bursaries and apply.</p>
@@ -65,7 +86,26 @@ function Login() {
 function Register() {
   const navigate = useNavigate();
   const [name, setName] = useState(''); const [email, setEmail] = useState(''); const [password, setPassword] = useState(''); const [role, setRole] = useState('Student'); const [msg, setMsg] = useState('');
-  function handleRegister(e) { e.preventDefault(); if (!name || !email || !password) { setMsg('Please fill in all fields'); return; } setMsg(`Account created for ${name} as ${role}! Taking you home...`); setTimeout(() => navigate('/'), 1000); }
+  async function handleRegister(e) {
+    e.preventDefault();
+    if (!name || !email || !password) { setMsg('Please fill in all fields'); return; }
+    setMsg('Creating your account... please wait, Render is waking up...');
+    try {
+      const res = await fetch(`${API_URL}/auth/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email, password, role: role.toLowerCase() })
+      });
+      const data = await res.json();
+      if (!res.ok) { setMsg(data.message || 'Register failed. Try a different email.'); return; }
+      if (data.token) localStorage.setItem('token', data.token);
+      if (data.user) localStorage.setItem('user', JSON.stringify(data.user));
+      setMsg(`Account created for ${name} as ${role}! Taking you home...`);
+      setTimeout(() => navigate('/'), 1000);
+    } catch (err) {
+      setMsg('Cannot reach backend. Try again in 30 seconds - Render may be sleeping.');
+    }
+  }
   return (
     <div style={{ padding: '2rem', maxWidth: '450px', margin: '0 auto', fontFamily: 'sans-serif' }}>
       <h1>Register</h1><p>Create an account as Student or Provider.</p>
