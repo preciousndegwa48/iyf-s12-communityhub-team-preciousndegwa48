@@ -3,11 +3,19 @@ import { BrowserRouter, Routes, Route, Link, useParams, useNavigate } from 'reac
 
 const API_URL = 'https://iyf-s12-communityhub-team.onrender.com/api';
 
-const INITIAL_BURSARIES = [
-  { id: 1, title: 'HELB Bursary', org: 'HELB', amount: 'KES 20,000 - 60,000', deadline: '2026-06-30', type: 'Government', about: 'For undergraduate students in public and private universities who need financial support for tuition.', eligibility: ['Kenyan citizen', 'Enrolled in university', 'Need financial support'], requirements: ['National ID', 'Admission letter', 'Fee structure'] },
-  { id: 2, title: 'Equity Wings to Fly', org: 'Equity Bank', amount: 'Full Scholarship', deadline: '2026-05-15', type: 'Private', about: 'Full scholarship for bright students from vulnerable backgrounds joining Form 1.', eligibility: ['KCPE 350+ marks', 'From vulnerable background', 'Joining Form 1'], requirements: ['KCPE results', 'Birth certificate', 'Chief letter'] },
-  { id: 3, title: 'CDF Bursary', org: 'County Government', amount: 'KES 5,000 - 15,000', deadline: '2026-07-10', type: 'County', about: 'Bursary from your Constituency Development Fund for secondary and university students.', eligibility: ['Resident of the constituency', 'In school / university', 'Needy'], requirements: ['ID / Birth cert', 'School letter', 'Fee structure'] },
-  { id: 4, title: 'KCB Foundation', org: 'KCB Bank', amount: 'Full Scholarship', deadline: '2026-04-20', type: 'Private', about: 'Scholarship for bright needy students joining Form 1 and university.', eligibility: ['KCSE B+ and above', 'Needy background'], requirements: ['KCSE results', 'Admission letter'] },
+const BURSARIES = [
+  { id: 1, title: 'HELB Bursary', org: 'HELB', amount: 'KES 30,000', deadline: 'Jan 30, 2027', type: 'Bursary',
+    about: 'Financial support for disadvantaged Kenyan students pursuing higher education. Covers part of tuition fees for undergraduate students in public universities and accredited tertiary institutions.',
+    eligibility: ['Kenyan citizen from a low-income household', 'Enrolled or admitted to a recognized university or TVET in Kenya', 'Demonstrates financial need and maintains good academic standing'],
+    requirements: ['Copy of National ID or Birth Certificate', 'Admission letter from your university or college', 'Latest academic transcript and official fee structure'] },
+  { id: 2, title: 'Equity Wings to Fly', org: 'Equity Foundation', amount: 'Full Scholarship', deadline: 'Feb 15, 2027', type: 'Scholarship',
+    about: 'Full scholarship for bright students from financially challenged backgrounds, covering school fees, uniform, books, transport and mentorship throughout secondary school.',
+    eligibility: ['KCPE score of 350 marks and above', 'From a financially needy background', 'Has not repeated KCPE'],
+    requirements: ['KCPE result slip', 'Birth Certificate', 'Letter from Chief confirming need'] },
+  { id: 3, title: 'County Bursary - Nairobi', org: 'Nairobi County', amount: 'KES 15,000', deadline: 'Mar 01, 2027', type: 'Bursary',
+    about: 'County bursary to support Nairobi residents in secondary school, college or university who cannot afford school fees.',
+    eligibility: ['Must be a resident of Nairobi County', 'Enrolled in a recognized institution', 'Proof of financial need'],
+    requirements: ['National ID / Birth Certificate', 'School fee structure', 'Letter from area Chief / MCA'] },
 ];
 
 const btnStyle = { background: '#2563eb', color: 'white', border: 'none', padding: '0.7rem 1.2rem', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold' };
@@ -26,28 +34,82 @@ function Navbar({ user, onLogout }) {
   );
 }
 
-function Home({ bursaries }) {
-  const [search, setSearch] = useState('');
-  const filtered = bursaries.filter(b => b.title.toLowerCase().includes(search.toLowerCase()) || b.org.toLowerCase().includes(search.toLowerCase()));
+function Login() {
+  const navigate = useNavigate();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [msg, setMsg] = useState('');
+  async function handleLogin(e) {
+    e.preventDefault();
+    if (!email || !password) { setMsg('Please fill in email and password'); return; }
+    setMsg('Logging you in... please wait, Render is waking up...');
+    try {
+      const res = await fetch(`${API_URL}/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
+      });
+      const data = await res.json();
+      if (!res.ok) { setMsg(data.message || 'Login failed - check email/password'); return; }
+      if (data.token) localStorage.setItem('token', data.token);
+      if (data.user) localStorage.setItem('user', JSON.stringify(data.user));
+      setMsg('Welcome back! Taking you home...');
+      setTimeout(() => navigate('/'), 800);
+    } catch (err) {
+      setMsg('Cannot reach backend. Try again in 30 seconds - Render may be sleeping.');
+    }
+  }
   return (
-    <div style={{ padding: '2rem', maxWidth: '1000px', margin: '0 auto', fontFamily: 'sans-serif' }}>
-      <div style={{ background: '#fef3c7', border: '1px solid #f59e0b', padding: '0.8rem 1rem', borderRadius: '10px', marginBottom: '1rem', fontSize: '0.95rem' }}>
-        ⚠️ <b>Stay Safe:</b> This platform is 100% FREE. We will <b>NEVER</b> ask you for money, M-Pesa PIN, or processing fees. Always verify bursaries on the official organization website (e.g. helb.co.ke) before applying.
-      </div>
-      <h1>Find Your Bursary & Scholarship</h1>
-      <p>One place for all Kenyan students to find bursaries, check deadlines, eligibility and apply.</p>
-      <input style={inputStyle} placeholder="Search bursary... e.g HELB, Equity" value={search} onChange={e => setSearch(e.target.value)} />
-      <p>{filtered.length} bursaries found</p>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '1rem' }}>
-        {filtered.map(b => (
-          <div key={b.id} style={{ border: '1px solid #ddd', borderRadius: '10px', padding: '1rem' }}>
-            <span style={{ background: '#e0e7ff', color: '#2563eb', padding: '0.2rem 0.6rem', borderRadius: '20px', fontSize: '0.8rem' }}>{b.type}</span>
-            <h3>{b.title}</h3><p>{b.org} • {b.amount}</p><p>Deadline: <b>{b.deadline}</b></p>
-            <Link to={`/bursary/${b.id}`}><button style={btnStyle}>View Details</button></Link>
-          </div>
-        ))}
-      </div>
-      {filtered.length === 0 && <p>No bursary found for "{search}"</p>}
+    <div style={{ padding: '2rem', maxWidth: '450px', margin: '0 auto', fontFamily: 'sans-serif' }}>
+      <h1>Login</h1><p>Login to save bursaries and apply.</p>
+      <form onSubmit={handleLogin}>
+        <label>Email</label><input style={inputStyle} type="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />
+        <label>Password</label><input style={inputStyle} type="password" placeholder="Your password" value={password} onChange={(e) => setPassword(e.target.value)} />
+        <button style={btnStyle} type="submit">Login</button>
+      </form>
+      {msg && <p>{msg}</p>}
+      <p>Don't have an account? <Link to="/register">Register here</Link></p>
+      <Link to="/">Back Home</Link>
+    </div>
+  );
+}
+
+function Register() {
+  const navigate = useNavigate();
+  const [name, setName] = useState(''); const [email, setEmail] = useState(''); const [password, setPassword] = useState(''); const [role, setRole] = useState('Student'); const [msg, setMsg] = useState('');
+  async function handleRegister(e) {
+    e.preventDefault();
+    if (!name || !email || !password) { setMsg('Please fill in all fields'); return; }
+    setMsg('Creating your account... please wait, Render is waking up...');
+    try {
+      const res = await fetch(`${API_URL}/auth/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email, password, role: role.toLowerCase() })
+      });
+      const data = await res.json();
+      if (!res.ok) { setMsg(data.message || 'Register failed. Try a different email.'); return; }
+      if (data.token) localStorage.setItem('token', data.token);
+      if (data.user) localStorage.setItem('user', JSON.stringify(data.user));
+      setMsg(`Account created for ${name} as ${role}! Taking you home...`);
+      setTimeout(() => navigate('/'), 1000);
+    } catch (err) {
+      setMsg('Cannot reach backend. Try again in 30 seconds - Render may be sleeping.');
+    }
+  }
+  return (
+    <div style={{ padding: '2rem', maxWidth: '450px', margin: '0 auto', fontFamily: 'sans-serif' }}>
+      <h1>Register</h1><p>Create an account as Student or Provider.</p>
+      <form onSubmit={handleRegister}>
+        <label>Full Name</label><input style={inputStyle} type="text" placeholder="Precious Ndung'u" value={name} onChange={(e) => setName(e.target.value)} />
+        <label>Email</label><input style={inputStyle} type="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />
+        <label>Password</label><input style={inputStyle} type="password" placeholder="Create a password" value={password} onChange={(e) => setPassword(e.target.value)} />
+        <label>I am a:</label><select style={inputStyle} value={role} onChange={(e) => setRole(e.target.value)}><option>Student</option><option>Provider</option></select>
+        <button style={btnStyle} type="submit">Create Account</button>
+      </form>
+      {msg && <p style={{ color: 'green' }}>{msg}</p>}
+      <p>Already have an account? <Link to="/login">Login here</Link></p>
+      <Link to="/">Back Home</Link>
     </div>
   );
 }
