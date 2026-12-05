@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { BrowserRouter, Routes, Route, Link, useParams, useNavigate } from 'react-router-dom';
+import { Routes, Route, Link, useParams, useNavigate } from 'react-router-dom';
 
 const API_URL = 'https://iyf-s12-communityhub-team.onrender.com/api';
 
@@ -216,7 +216,7 @@ export default function App() {
   function handleLogout() { setUser(null); localStorage.removeItem('user'); localStorage.removeItem('token'); }
   function handleCreate(newPost) { setBursaries([newPost, ...bursaries]); }
   return (
-    <BrowserRouter>
+    <>
       <Navbar user={user} onLogout={handleLogout} />
       <Routes>
         <Route path="/" element={<Home bursaries={bursaries} />} />
@@ -227,6 +227,6 @@ export default function App() {
         <Route path="/login" element={<Login onLogin={handleLogin} />} />
       </Routes>
       <footer style={{ textAlign: 'center', padding: '2rem', color: '#666' }}>© 2026 Bursary Hub - Eminence League Team 12 • Works on phone & laptop</footer>
-    </BrowserRouter>
+    </>
   );
 }
