@@ -9,6 +9,8 @@ Precious Ndegwa (Lead), Purity Wanjiku, Clement Wahome, Milkias Zeresenay, Kelvi
  HEAD
 - Frontend:https://iyf-s12-communityhub-team-preciousn.vercel.app
 - API: https://iyf-s12-communityhub-team.onrender.com
+- API:
+//iyf-s12-communityhub-team.onrender.com/api/health
 
 ## Idea
 One website where Kenyan students find all bursaries & scholarships — deadline, eligibility, how to apply.
