@@ -11,11 +11,11 @@ import { INITIAL_BURSARIES } from './data/bursaries';
 
 export default function App() {
   const [user, setUser] = useState(() => { try { return JSON.parse(localStorage.getItem('user')); } catch { return null; } });
-  const [bursaries, setBursaries] = useState(INITIAL_BURSARIES);
+  const [bursaries, setBursaries] = useState(() => { try { return JSON.parse(localstorage.getItem('bursaries')) ||INITIAL_BURSARIES; } catch { return INITIAL_BURSARIES; } });
   const [comments, setComments] = useState({});
   function handleLogin(u) { setUser(u); localStorage.setItem('user', JSON.stringify(u)); }
   function handleLogout() { setUser(null); localStorage.removeItem('user'); localStorage.removeItem('token'); }
-  function handleCreate(newPost) { setBursaries([newPost, ...bursaries]); }
+  function handleCreate(newPost) { const updated = [newpost, ...bursaries]; setBursaries(updated); localStorage.setItem('bursaries', JSON.stringify(updated)); }
   return (
     <>
       <Navbar user={user} onLogout={handleLogout} />
