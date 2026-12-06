@@ -8,8 +8,6 @@ Precious Ndegwa (Lead), Purity Wanjiku, Clement Wahome, Milkias Zeresenay, Kelvi
 ## Live Demo
  HEAD
 - Frontend:https://iyf-s12-communityhub-team-preciousn.vercel.app
-- Frontend: http://iyf-s12-communityhub-team-preciousn.vercel.app
- 63e87f95743e8f65b0f50674ae5dc12a3b614582
 - API: https://iyf-s12-communityhub-team.onrender.com
 
 ## Idea
