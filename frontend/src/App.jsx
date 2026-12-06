@@ -15,7 +15,7 @@ export default function App() {
   const [comments, setComments] = useState({});
   function handleLogin(u) { setUser(u); localStorage.setItem('user', JSON.stringify(u)); }
   function handleLogout() { setUser(null); localStorage.removeItem('user'); localStorage.removeItem('token'); }
-  function handleCreate(newPost) { const updated = [newpost, ...bursaries]; setBursaries(updated); localStorage.setItem('bursaries', JSON.stringify(updated)); }
+  function handleCreate(newPost) { const updated = [newPost, ...bursaries]; setBursaries(updated); localStorage.setItem('bursaries', JSON.stringify(updated)); }
   return (
     <>
       <Navbar user={user} onLogout={handleLogout} />
