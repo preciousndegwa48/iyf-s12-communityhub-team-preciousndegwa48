@@ -19,7 +19,7 @@ export default function App() {
   function handleLogout() { setUser(null); localStorage.removeItem('user'); }
   function handleCreate(newPost) { const updated = [newPost, ...bursaries]; setBursaries(updated); localStorage.setItem('bursaries', JSON.stringify(updated)); }
   function handleAddComment(bursaryId, text) {
-    const updated = { ...comments, [bursaryId]: [...(comments[bursaryId] || []), text] });
+    const updated = { ...comments, [bursaryId]: [...(comments[bursaryId] || []), text] };
     setComments(updated);
     localStorage.setItem('comments', JSON.stringify(updated));
   }
