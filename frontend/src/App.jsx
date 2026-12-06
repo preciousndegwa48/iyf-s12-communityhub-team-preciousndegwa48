@@ -1,34 +1,33 @@
-import { useState } from "react";
-import Layout from "./components/Layout/Layout.jsx";
-import PostList from "./components/Post/PostList.jsx";
-import CreatePost from "./components/Post/CreatePost.jsx";
-import { sortNewestFirst, searchPosts } from "./utils/posts.js";
+import { useState } from 'react';
+import { Routes, Route } from 'react-router-dom';
+import Navbar from './components/Navbar';
+import Home from './pages/Home';
+import BursaryDetail from './pages/BursaryDetail';
+import CreatePost from './pages/CreatePost';
+import Profile from './pages/Profile';
+import Register from './pages/Register';
+import Login from './pages/Login';
+import { INITIAL_BURSARIES } from './data/bursaries';
 
-const initialPosts = [
-  { id: 1, title: "Getting Started with React", excerpt: "Learn the basics of React...", author: "Precious Ndegwa", date: "2026-01-15", likes: 0 },
-  { id: 2, title: "JavaScript Best Practices", excerpt: "Write cleaner code...", author: "Purity Wanjiku", date: "2026-01-10", likes: 0 },
-  { id: 3, title: "How we built CommunityHub", excerpt: "Build something real together...", author: "Clement Wahome", date: "2026-01-12", likes: 0},
-];
-
-function App() {
-  const [posts, setPosts] = useState(initialPosts);
-  const [search, setSearch] = useState("");
-
-  const handleLike = (id) => setPosts(posts.map((p) => (p.id === id ? { ...p, likes: p.likes + 1 } : p)));
-  const handleDelete = (id) => setPosts(posts.filter((p) => p.id !== id));
-  const handleAddPost = (newPost) => setPosts([newPost, ...posts]);
-
-  const visiblePosts = sortNewestFirst(searchPosts(posts, search));
-  const totalLikes = posts.reduce((sum, p) => sum + p.likes, 0);
-
+export default function App() {
+  const [user, setUser] = useState(() => { try { return JSON.parse(localStorage.getItem('user')); } catch { return null; } });
+  const [bursaries, setBursaries] = useState(INITIAL_BURSARIES);
+  const [comments, setComments] = useState({});
+  function handleLogin(u) { setUser(u); localStorage.setItem('user', JSON.stringify(u)); }
+  function handleLogout() { setUser(null); localStorage.removeItem('user'); localStorage.removeItem('token'); }
+  function handleCreate(newPost) { setBursaries([newPost, ...bursaries]); }
   return (
-    <Layout>
-      <h2>Welcome to CommunityHub</h2>
-      <p>{posts.length} posts | {totalLikes} total likes</p>
-      <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search posts..." />
-      <CreatePost onAddPost={handleAddPost} />
-      <PostList posts={visiblePosts} onLike={handleLike} onDelete={handleDelete} />
-    </Layout>
+    <>
+      <Navbar user={user} onLogout={handleLogout} />
+      <Routes>
+        <Route path="/" element={<Home bursaries={bursaries} />} />
+        <Route path="/bursary/:id" element={<BursaryDetail bursaries={bursaries} comments={comments} setComments={setComments} user={user} />} />
+        <Route path="/create" element={<CreatePost onCreate={handleCreate} user={user} />} />
+        <Route path="/profile" element={<Profile user={user} />} />
+        <Route path="/register" element={<Register onLogin={handleLogin} />} />
+        <Route path="/login" element={<Login onLogin={handleLogin} />} />
+      </Routes>
+      <footer style={{ textAlign: 'center', padding: '2rem', color: '#666' }}>© 2026 Bursary Hub - Eminence League Team 12 • Works on phone & laptop</footer>
+    </>
   );
 }
-export default App;
